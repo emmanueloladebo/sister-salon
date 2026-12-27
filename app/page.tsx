@@ -8,14 +8,12 @@ import {
   ExternalLink,
   Instagram,
   MapPin,
-  MessageCircle,
 } from "lucide-react";
 
 const BOOKING_URL = "https://kindlybook.me/TheSalonSistersNG";
 const INSTAGRAM_URL = "https://www.instagram.com/thesalonsisters.ng/";
 const CAFE_MENU_URL =
   "https://drive.google.com/file/d/1mm-DtyLkcV_wupSlfhmmjLevwmGcylFM/view?usp=drivesdk";
-const WHATSAPP_URL = "#visit";
 
 const services = [
   {
@@ -421,14 +419,6 @@ export default function Home() {
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                   <div>
                     <p className="font-semibold text-espresso">Lekki Phase 1, Lagos</p>
-                    <p className="text-cocoa">Exact street address to confirm.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-                  <div>
-                    <p className="font-semibold text-espresso">WhatsApp</p>
-                    <p className="text-cocoa">Direct chat link to be added.</p>
                   </div>
                 </div>
               </div>
@@ -530,11 +520,13 @@ export default function Home() {
             Book
           </a>
           <a
-            href={WHATSAPP_URL}
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 rounded-full border border-espresso/25 bg-white py-3 text-xs font-semibold text-espresso"
           >
-            <MessageCircle className="h-4 w-4" />
-            WhatsApp
+            <Instagram className="h-4 w-4" />
+            Instagram
           </a>
         </div>
       </div>
