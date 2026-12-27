@@ -34,23 +34,41 @@ function SalonMenuIcon({ open }: { open: boolean }) {
         </>
       ) : (
         <>
-          {/* Three fine flowing hair-strand waves */}
+          {/* Minimal salon styling comb */}
           <path
-            d="M3 8.5C5.2 6.5 7.8 6.5 10 8.5C12.2 10.5 14.8 10.5 17 8.5C18.5 7.2 19.8 6.9 21 7.4"
+            d="M3.5 8.5H20.5"
             stroke="currentColor"
-            strokeWidth="1.75"
+            strokeWidth="2.1"
             strokeLinecap="round"
           />
           <path
-            d="M3 13C5.2 11 7.8 11 10 13C12.2 15 14.8 15 17 13C18.5 11.7 19.8 11.4 21 11.9"
+            d="M5 8.5V16"
             stroke="currentColor"
-            strokeWidth="1.75"
+            strokeWidth="1.7"
             strokeLinecap="round"
           />
           <path
-            d="M3 17.5C5.2 15.5 7.8 15.5 10 17.5C12.2 19.5 14.8 19.5 17 17.5"
+            d="M8.5 8.5V16"
             stroke="currentColor"
-            strokeWidth="1.75"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M12 8.5V16"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M15.5 8.5V16"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M19 8.5V16"
+            stroke="currentColor"
+            strokeWidth="1.7"
             strokeLinecap="round"
           />
         </>
