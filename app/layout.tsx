@@ -1,25 +1,16 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import MobileBottomBar from "@/components/MobileBottomBar";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-bricolage",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "The Salon Sisters NG — 24-Hour Hair Salon & Café in Lekki Phase 1",
+  title: {
+    default: "The Salon Sisters NG — 24-Hour Hair Salon & TSS Café in Lekki",
+    template: "%s | The Salon Sisters NG",
+  },
   description:
-    "Hair salon and café open 24 hours in Lekki Phase 1, Lagos. Healthy hair, installs, wig services, sew-in, braids, ponytail, and café all in one place.",
+    "Hair salon open 24 hours and TSS Café sit-out lounge at No 1, Ayinde Goroso, Lekki. Healthy hair, installs, wig services, sew-in, braids, and ponytails.",
 };
 
 export default function RootLayout({
@@ -28,9 +19,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${inter.variable}`}>
-      <body className="min-h-screen bg-cream text-espresso selection:bg-espresso selection:text-cream">
-        {children}
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen overflow-x-clip bg-cream pb-20 text-ink selection:bg-brand selection:text-white md:pb-0">
+        <Header />
+        <main>{children}</main>
+        <Footer />
+        <MobileBottomBar />
       </body>
     </html>
   );

@@ -1,18 +1,28 @@
 @import "tailwindcss";
 
+/*
+ * The Salon Sisters NG — Design System
+ * No black or charcoal. No gradients.
+ * Built around one rich brand color (Burgundy / Wine) + Warm Cream.
+ */
 @theme inline {
-  --color-cream: #f8f3eb;
-  --color-cream-soft: #fcf9f4;
-  --color-sand: #efe6d8;
-  --color-sand-dark: #e2d5c1;
-  --color-espresso: #231a14;
-  --color-espresso-deep: #1b1511;
-  --color-espresso-soft: #3a2d24;
-  --color-cocoa: #6e5e52;
-  --color-gold: #d6a456;
-  --color-gold-hover: #c59242;
-  --font-serif: var(--font-bricolage), system-ui, -apple-system, sans-serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  /* Surfaces */
+  --color-cream: #fcf8f3;
+  --color-cream-alt: #f5eaed;
+  --color-border: #e5d2d6;
+
+  /* Ink (warm plum-tinted, never black or charcoal) */
+  --color-ink: #33151d;
+  --color-ink-soft: #6e4a53;
+
+  /* Primary Brand Color (Burgundy / Wine) */
+  --color-brand: #6b2737;
+  --color-brand-hover: #561e2b;
+  --color-brand-deep: #521c29;
+
+  /* Type */
+  --font-serif: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 }
 
 html {
@@ -21,7 +31,7 @@ html {
 
 body {
   background-color: var(--color-cream);
-  color: var(--color-espresso);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
