@@ -8,12 +8,14 @@ import {
   ExternalLink,
   Instagram,
   MapPin,
+  MessageCircle,
 } from "lucide-react";
 
 const BOOKING_URL = "https://kindlybook.me/TheSalonSistersNG";
 const INSTAGRAM_URL = "https://www.instagram.com/thesalonsisters.ng/";
 const CAFE_MENU_URL =
   "https://drive.google.com/file/d/1mm-DtyLkcV_wupSlfhmmjLevwmGcylFM/view?usp=drivesdk";
+const WHATSAPP_URL = "https://wa.me/2349164341090";
 
 const services = [
   {
@@ -114,7 +116,7 @@ export default function Home() {
               Services
             </a>
             <a href="#cafe" className="transition hover:text-espresso">
-              The Café
+              TSS Café
             </a>
             <a href="#work" className="transition hover:text-espresso">
               Work
@@ -280,14 +282,17 @@ export default function Home() {
         </div>
       </section>
 
-      {/* The Café — Printed Menu Board Style on Deep Espresso */}
+      {/* TSS Café — Sit-Out Lounge on Deep Espresso */}
       <section id="cafe" className="bg-espresso-deep py-16 text-cream sm:py-20">
         <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5">
               <h2 className="font-serif text-3xl font-bold tracking-tight sm:text-4xl">
-                The Café
+                TSS Café
               </h2>
+              <p className="mt-2 text-sm font-medium text-gold">
+                The sit-out lounge · Open every day, 9am to 7pm
+              </p>
               <p className="mt-4 text-sm leading-relaxed text-cream/75 sm:text-base">
                 Right now, clients have to leave Instagram and open a Google
                 Drive file to check the menu. In the full site, your real café
@@ -304,10 +309,29 @@ export default function Home() {
                   Open current Drive menu
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-cream/25 px-5 py-2.5 text-xs font-semibold text-cream transition hover:bg-cream/10"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  Chat on WhatsApp
+                </a>
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="space-y-6 lg:col-span-7">
+              <div className="overflow-hidden rounded-2xl border border-cream/15 bg-espresso">
+                <Image
+                  src="/images/tss-cafe.jpg"
+                  alt="Guest enjoying a drink at TSS Café sit-out lounge"
+                  width={900}
+                  height={1100}
+                  className="max-h-[420px] w-full object-cover object-top"
+                />
+              </div>
+
               <div className="rounded-2xl border border-cream/15 bg-espresso-soft/35 p-6 sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream/15 pb-4">
                   <p className="font-serif text-xl font-semibold text-cream">
@@ -412,13 +436,31 @@ export default function Home() {
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                   <div>
                     <p className="font-semibold text-espresso">Open 24 hours</p>
-                    <p className="text-cocoa">Monday to Sunday, day and night.</p>
+                    <p className="text-cocoa">
+                      Salon open Monday to Sunday, day and night. TSS Café open
+                      every day, 9am to 7pm.
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                   <div>
-                    <p className="font-semibold text-espresso">Lekki Phase 1, Lagos</p>
+                    <p className="font-semibold text-espresso">
+                      No 1, Ayinde Goroso, Lekki
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                  <div>
+                    <a
+                      href={WHATSAPP_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-espresso underline underline-offset-4 transition hover:text-gold"
+                    >
+                      WhatsApp: 09164341090
+                    </a>
                   </div>
                 </div>
               </div>
@@ -432,6 +474,15 @@ export default function Home() {
                 >
                   <Calendar className="h-4 w-4" />
                   Book on KindlyBook
+                </a>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-espresso/20 bg-cream px-5 py-3 text-sm font-medium text-espresso transition hover:bg-sand"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp
                 </a>
                 <a
                   href={INSTAGRAM_URL}
@@ -479,7 +530,7 @@ export default function Home() {
                 Services
               </a>
               <a href="#cafe" className="hover:text-cream">
-                The Café
+                TSS Café
               </a>
               <a
                 href={BOOKING_URL}
@@ -488,6 +539,14 @@ export default function Home() {
                 className="hover:text-cream"
               >
                 KindlyBook
+              </a>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-cream"
+              >
+                WhatsApp
               </a>
               <a
                 href={INSTAGRAM_URL}
@@ -520,13 +579,13 @@ export default function Home() {
             Book
           </a>
           <a
-            href={INSTAGRAM_URL}
+            href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 rounded-full border border-espresso/25 bg-white py-3 text-xs font-semibold text-espresso"
           >
-            <Instagram className="h-4 w-4" />
-            Instagram
+            <MessageCircle className="h-4 w-4" />
+            WhatsApp
           </a>
         </div>
       </div>
