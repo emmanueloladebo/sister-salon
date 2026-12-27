@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #f8f3eb;
+  --color-cream-soft: #fcf9f4;
+  --color-sand: #efe6d8;
+  --color-sand-dark: #e2d5c1;
+  --color-espresso: #231a14;
+  --color-espresso-deep: #1b1511;
+  --color-espresso-soft: #3a2d24;
+  --color-cocoa: #6e5e52;
+  --color-gold: #d6a456;
+  --color-gold-hover: #c59242;
+  --font-serif: var(--font-bricolage), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-espresso);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth entrance animation for above-the-fold hero elements */
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes softSettle {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hero-rise {
+  opacity: 0;
+  animation: heroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-image-settle {
+  opacity: 0;
+  animation: softSettle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Scroll-triggered reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-image-settle,
+  .reveal {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+}
