@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       whatsapp?: string;
       email?: string;
       notes?: string;
-      paymentChoice?: "pay_online" | "pay_at_salon";
+      paymentChoice?: "part" | "full";
     };
 
     const serviceIds = Array.isArray(body.serviceIds)
@@ -125,36 +125,34 @@ export async function POST(req: NextRequest) {
         };
       }
 
+      const paymentChoice: "part" | "full" =
+        body.paymentChoice === "full" ? "full" : "part";
+
       const pricing = calculateBookingPricing(
         selectedServices,
         settings,
         peopleByServiceId,
-        discount ? { type: discount.type, value: discount.value } : null
+        discount ? { type: discount.type, value: discount.value } : null,
+        paymentChoice
       );
 
-      const wantsOnline =
-        body.paymentChoice === "pay_online" &&
-        pricing.depositDueKobo > 0 &&
-        !pricing.hasUnpricedService &&
-        isBachsConfigured();
-
-      if (
-        body.paymentChoice === "pay_online" &&
-        pricing.depositDueKobo > 0 &&
-        !isBachsConfigured() &&
-        !settings.payAtSalonEnabled
-      ) {
+      // Priced bookings MUST pay online (part retention >= 50% or full 100%)
+      if (!pricing.hasUnpricedService && pricing.depositDueKobo > 0 && !isBachsConfigured()) {
         return {
-          error: "Online payment is temporarily unavailable. Please message us on WhatsApp.",
+          error:
+            "Online payment is not connected yet. Please try again shortly or message us on WhatsApp.",
           status: 503 as const,
         };
       }
+
+      const requiresOnlinePayment =
+        !pricing.hasUnpricedService && pricing.depositDueKobo > 0;
 
       const customer = await upsertCustomer({ name, whatsapp, email });
       const reference = makeReference("TSS");
       const { raw: manageToken, hash: manageTokenHash } = createManageToken();
 
-      const isPendingPayment = wantsOnline;
+      const isPendingPayment = requiresOnlinePayment;
       const holdExpiresAt = isPendingPayment
         ? new Date(Date.now() + 15 * 60 * 1000).toISOString()
         : null;

@@ -100,17 +100,22 @@ export default async function ShopPage({
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((product) => {
+                const hasVariants =
+                  Boolean(product.variants && product.variants.length > 0);
                 const outOfStock =
+                  product.stock !== null && product.stock <= 0 && !hasVariants;
+                const lowStock =
+                  !outOfStock &&
                   product.stock !== null &&
-                  product.stock <= 0 &&
-                  (!product.variants || product.variants.length === 0);
+                  product.stock > 0 &&
+                  product.stock <= 5;
                 return (
                   <Link
                     key={product.id}
                     href={`/shop/${product.slug}`}
-                    className="group overflow-hidden rounded-3xl border border-border bg-white p-2.5 transition hover:border-brand/50"
+                    className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-white transition-colors hover:border-brand/60"
                   >
-                    <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-cream-alt">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream-alt">
                       {product.image_urls[0] ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -119,27 +124,50 @@ export default async function ShopPage({
                           className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-xs text-ink-soft">
+                        <div className="flex h-full items-center justify-center text-xs font-medium text-ink-soft">
                           {product.category}
                         </div>
                       )}
-                    </div>
-                    <div className="px-2.5 pb-2 pt-4">
-                      <p className="text-[11px] font-semibold tracking-wider text-brand uppercase">
+                      <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-brand">
                         {product.category}
-                      </p>
-                      <h2 className="mt-1 font-serif text-xl font-bold text-ink">
-                        {product.name}
-                      </h2>
-                      <div className="mt-2 flex items-center justify-between text-sm">
-                        <span className="font-semibold text-ink">
+                      </span>
+                      {outOfStock && (
+                        <span className="absolute right-3.5 top-3.5 rounded-full bg-brand-deep px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
+                          Out of stock
+                        </span>
+                      )}
+                      {lowStock && (
+                        <span className="absolute right-3.5 top-3.5 rounded-full bg-cream px-3 py-1 text-[10px] font-semibold text-brand">
+                          Only {product.stock} left
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-1 flex-col justify-between p-5">
+                      <div>
+                        <h2 className="font-serif text-xl font-bold leading-snug text-ink group-hover:text-brand">
+                          {product.name}
+                        </h2>
+                        {product.description && (
+                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-soft">
+                            {product.description}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+                        <span className="font-serif text-xl font-bold text-ink">
                           {formatNaira(product.price_kobo)}
                         </span>
-                        {outOfStock && (
-                          <span className="text-xs font-medium text-brand">
-                            Out of stock
-                          </span>
-                        )}
+                        <span
+                          className={`inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                            outOfStock
+                              ? "border border-border bg-cream text-ink-soft"
+                              : "bg-brand text-white group-hover:bg-brand-hover"
+                          }`}
+                        >
+                          {outOfStock ? "View item" : "Shop now"}
+                        </span>
                       </div>
                     </div>
                   </Link>

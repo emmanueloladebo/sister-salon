@@ -28,6 +28,65 @@ export const NAV_LINKS = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
+export type HomeServiceCard = {
+  slug: string;
+  name: string;
+  description: string;
+  image: string;
+  alt: string;
+};
+
+export const HOME_SERVICES: HomeServiceCard[] = [
+  {
+    slug: "healthy-hair",
+    name: "Healthy Hair",
+    description:
+      "Care and treatments focused on keeping your natural hair neat and strong.",
+    image: "/images/ponytail-sleek.jpg",
+    alt: "Healthy sleek hair finish at The Salon Sisters NG",
+  },
+  {
+    slug: "installs",
+    name: "Installs",
+    description:
+      "Clean, flat lace installs styled to fit your face and last through the week.",
+    image: "/images/install-straight.jpg",
+    alt: "Sleek center-part install at The Salon Sisters NG",
+  },
+  {
+    slug: "wig-services",
+    name: "Wig Services",
+    description:
+      "Wig prep, styling, and refresh done carefully inside the salon.",
+    image: "/images/wig-bob.jpg",
+    alt: "Chocolate-brown wavy bob wig install at The Salon Sisters NG",
+  },
+  {
+    slug: "sew-in",
+    name: "Sew-In",
+    description:
+      "Secure, smooth sew-ins built for comfort and a neat everyday finish.",
+    image: "/images/install-ginger.jpg",
+    alt: "Copper-ginger body-wave sew-in install at The Salon Sisters NG",
+  },
+  {
+    slug: "braids",
+    name: "Braids",
+    description:
+      "Neat stitch braids, cornrows, and braided updos for adults and kids.",
+    image: "/images/braids-heart.jpg",
+    alt: "Heart-parted cornrow braids into a curly bun at The Salon Sisters NG",
+  },
+  {
+    slug: "ponytail",
+    name: "Ponytail",
+    description:
+      "Sleek high or low ponytails, straight or curled, ready for any outing.",
+    image: "/images/ponytail-holiday.jpg",
+    alt: "High sleek curled ponytail at The Salon Sisters NG",
+  },
+];
+
 export type GalleryItem = {
   src: string;
   alt: string;

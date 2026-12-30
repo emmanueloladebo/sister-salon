@@ -11,8 +11,9 @@ import {
   MapPin,
   MessageCircle,
 } from "lucide-react";
-import { getSettings, listServices } from "@/lib/db";
-import { formatDuration, formatNaira, formatSalonHoursSummary } from "@/lib/format";
+import { HOME_SERVICES } from "@/lib/site";
+import { getSettings } from "@/lib/db";
+import { formatSalonHoursSummary } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -23,10 +24,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ServicesPage() {
-  const [services, settings] = await Promise.all([
-    listServices(true),
-    getSettings(),
-  ]);
+  const settings = await getSettings();
   const salonHoursText = formatSalonHoursSummary(
     settings.open24Hours,
     settings.walkInHours
@@ -80,14 +78,14 @@ export default async function ServicesPage() {
         </div>
       </section>
 
-      <ServiceNav items={services.map((s) => ({ slug: s.slug, name: s.name }))} />
+      <ServiceNav items={HOME_SERVICES.map((s) => ({ slug: s.slug, name: s.name }))} />
 
       <div>
-        {services.map((service, index) => {
+        {HOME_SERVICES.map((service, index) => {
           const isAlt = index % 2 === 1;
           return (
             <section
-              key={service.id}
+              key={service.slug}
               id={service.slug}
               className={`scroll-mt-32 border-b border-border py-16 sm:py-24 ${
                 isAlt ? "bg-cream-alt" : "bg-cream"
@@ -99,8 +97,8 @@ export default async function ServicesPage() {
                     <div className="overflow-hidden rounded-3xl border border-border bg-white p-2 sm:p-2.5">
                       <div className="overflow-hidden rounded-2xl bg-cream-alt">
                         <Image
-                          src={service.image_url || "/images/braids-heart.jpg"}
-                          alt={service.name}
+                          src={service.image}
+                          alt={service.alt}
                           width={760}
                           height={640}
                           className="aspect-[4/3] w-full object-cover object-center sm:aspect-[5/4]"
@@ -118,23 +116,15 @@ export default async function ServicesPage() {
                     </p>
 
                     <div className="mt-6 border-t border-border pt-5 text-sm text-ink-soft">
-                      <p>
-                        Duration:{" "}
-                        <span className="font-semibold text-ink">
-                          {formatDuration(service.duration_minutes)}
-                        </span>
-                      </p>
+                      <p>{salonHoursText}</p>
                       <p className="mt-1">
-                        Price:{" "}
-                        <span className="font-semibold text-ink">
-                          {formatNaira(service.price_kobo)}
-                        </span>
+                        See exact styles, durations, and prices when booking.
                       </p>
                     </div>
 
                     <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                       <Link
-                        href={`/book?service=${encodeURIComponent(service.slug)}`}
+                        href="/book"
                         className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand px-7 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
                       >
                         Book {service.name}

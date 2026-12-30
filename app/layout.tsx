@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileBottomBar from "@/components/MobileBottomBar";
+import SiteChrome from "@/components/SiteChrome";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -98,11 +99,14 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen overflow-x-clip bg-cream pb-20 text-ink selection:bg-brand selection:text-white md:pb-0">
-        <Header />
-        <main>{children}</main>
-        <Footer />
-        <MobileBottomBar />
+      <body className="min-h-screen overflow-x-clip bg-cream text-ink selection:bg-brand selection:text-white">
+        <SiteChrome
+          header={<Header />}
+          footer={<Footer />}
+          mobileBar={<MobileBottomBar />}
+        >
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );

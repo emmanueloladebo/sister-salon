@@ -21,7 +21,8 @@ export function calculateBookingPricing(
   selectedServices: ServiceRecord[],
   settings: SiteSettings,
   peopleByServiceId?: Record<string, number>,
-  discount?: { type: "percent" | "fixed"; value: number } | null
+  discount?: { type: "percent" | "fixed"; value: number } | null,
+  paymentChoice: "part" | "full" = "part"
 ): {
   totalDurationMinutes: number;
   bufferMinutes: number;
@@ -29,6 +30,7 @@ export function calculateBookingPricing(
   discountKobo: number;
   totalKobo: number;
   hasUnpricedService: boolean;
+  retentionPercent: number;
   depositDueKobo: number;
   processingFeeKobo: number;
 } {
@@ -50,6 +52,8 @@ export function calculateBookingPricing(
         0
       );
 
+  const retentionPercent = Math.min(100, Math.max(50, Number(settings.depositPercent) || 50));
+
   if (hasUnpricedService || subtotalKobo <= 0) {
     return {
       totalDurationMinutes,
@@ -58,6 +62,7 @@ export function calculateBookingPricing(
       discountKobo: 0,
       totalKobo: 0,
       hasUnpricedService: true,
+      retentionPercent,
       depositDueKobo: 0,
       processingFeeKobo: 0,
     };
@@ -73,25 +78,20 @@ export function calculateBookingPricing(
   }
   const totalKobo = Math.max(0, subtotalKobo - discountKobo);
 
-  // Per-service override if single service, else global setting
-  const single = selectedServices.length === 1 ? selectedServices[0] : null;
-  let depositDueKobo = 0;
-
-  if (single && single.deposit_type !== "default") {
-    if (single.deposit_type === "none") depositDueKobo = 0;
-    else if (single.deposit_type === "full") depositDueKobo = totalKobo;
-    else if (single.deposit_type === "percent") {
-      depositDueKobo = Math.round((totalKobo * single.deposit_value) / 100);
-    } else if (single.deposit_type === "fixed") {
-      depositDueKobo = Math.min(totalKobo, single.deposit_value);
-    }
-  } else {
-    if (settings.depositMode === "none") depositDueKobo = 0;
-    else if (settings.depositMode === "full") depositDueKobo = totalKobo;
-    else if (settings.depositMode === "percent") {
-      depositDueKobo = Math.round((totalKobo * settings.depositPercent) / 100);
-    } else if (settings.depositMode === "fixed") {
-      depositDueKobo = Math.min(totalKobo, settings.depositFixedKobo);
+  // If client chose full payment, charge 100%; otherwise charge retention % (minimum 50%)
+  let depositDueKobo = totalKobo;
+  if (paymentChoice !== "full") {
+    const single = selectedServices.length === 1 ? selectedServices[0] : null;
+    if (single && single.deposit_type === "full") {
+      depositDueKobo = totalKobo;
+    } else if (single && single.deposit_type === "percent") {
+      const pct = Math.min(100, Math.max(50, single.deposit_value || retentionPercent));
+      depositDueKobo = Math.round((totalKobo * pct) / 100);
+    } else if (single && single.deposit_type === "fixed") {
+      const minFifty = Math.round((totalKobo * 50) / 100);
+      depositDueKobo = Math.min(totalKobo, Math.max(minFifty, single.deposit_value));
+    } else {
+      depositDueKobo = Math.round((totalKobo * retentionPercent) / 100);
     }
   }
 
@@ -109,6 +109,7 @@ export function calculateBookingPricing(
     discountKobo,
     totalKobo,
     hasUnpricedService: false,
+    retentionPercent,
     depositDueKobo,
     processingFeeKobo,
   };

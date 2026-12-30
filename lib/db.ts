@@ -54,7 +54,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   depositMode: "percent",
   depositPercent: 50,
   depositFixedKobo: 0,
-  payAtSalonEnabled: true,
+  payAtSalonEnabled: false,
   processingFeePercent: 0,
   processingFeeFlatKobo: 0,
   cancelWindowHours: 12,

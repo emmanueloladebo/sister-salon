@@ -8,6 +8,24 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const patch = (await req.json()) as Partial<SiteSettings>;
-  const settings = await updateSettings(patch);
+
+  // Enforce minimum 50% retention payment and disable pay-at-salon
+  const sanitized: Partial<SiteSettings> = {
+    ...patch,
+    payAtSalonEnabled: false,
+    depositMode: "percent",
+  };
+  if (patch.depositPercent !== undefined) {
+    const pct = Number(patch.depositPercent);
+    if (!Number.isFinite(pct) || pct < 50 || pct > 100) {
+      return NextResponse.json(
+        { error: "Retention payment percentage must be between 50% and 100%." },
+        { status: 400 }
+      );
+    }
+    sanitized.depositPercent = Math.round(pct);
+  }
+
+  const settings = await updateSettings(sanitized);
   return NextResponse.json({ settings });
 }

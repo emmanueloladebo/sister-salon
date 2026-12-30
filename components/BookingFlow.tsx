@@ -134,9 +134,11 @@ export default function BookingFlow({
   const [applyingDiscount, setApplyingDiscount] = useState(false);
   const [agreedToPolicy, setAgreedToPolicy] = useState(false);
 
-  const [paymentChoice, setPaymentChoice] = useState<
-    "pay_online" | "pay_at_salon"
-  >(bachsReady && !settings.payAtSalonEnabled ? "pay_online" : "pay_at_salon");
+  const [paymentChoice, setPaymentChoice] = useState<"part" | "full">(
+    Math.min(100, Math.max(50, settings.depositPercent || 50)) < 100
+      ? "part"
+      : "full"
+  );
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -213,69 +215,59 @@ export default function BookingFlow({
 
   const totalAfterDiscountKobo = Math.max(0, subtotalKobo - discountKobo);
 
-  const depositDueKobo = useMemo(() => {
+  const retentionPercent = Math.min(
+    100,
+    Math.max(50, Number(settings.depositPercent) || 50)
+  );
+
+  const partDepositKobo = useMemo(() => {
     if (hasUnpriced || totalAfterDiscountKobo <= 0) return 0;
     const single = selectedServices.length === 1 ? selectedServices[0] : null;
-    if (single && single.deposit_type !== "default") {
-      if (single.deposit_type === "none") return 0;
-      if (single.deposit_type === "full") return totalAfterDiscountKobo;
-      if (single.deposit_type === "percent") {
-        return Math.round(
-          (totalAfterDiscountKobo * single.deposit_value) / 100
-        );
-      }
-      if (single.deposit_type === "fixed") {
-        return Math.min(totalAfterDiscountKobo, single.deposit_value);
-      }
+    if (single && single.deposit_type === "full") {
+      return totalAfterDiscountKobo;
     }
-    if (settings.depositMode === "none") return 0;
-    if (settings.depositMode === "full") return totalAfterDiscountKobo;
-    if (settings.depositMode === "percent") {
-      return Math.round(
-        (totalAfterDiscountKobo * settings.depositPercent) / 100
-      );
+    if (single && single.deposit_type === "percent") {
+      const pct = Math.min(100, Math.max(50, single.deposit_value || retentionPercent));
+      return Math.round((totalAfterDiscountKobo * pct) / 100);
     }
-    if (settings.depositMode === "fixed") {
-      return Math.min(totalAfterDiscountKobo, settings.depositFixedKobo);
+    if (single && single.deposit_type === "fixed") {
+      const minFifty = Math.round((totalAfterDiscountKobo * 50) / 100);
+      return Math.min(totalAfterDiscountKobo, Math.max(minFifty, single.deposit_value));
     }
-    return 0;
-  }, [hasUnpriced, totalAfterDiscountKobo, selectedServices, settings]);
+    return Math.round((totalAfterDiscountKobo * retentionPercent) / 100);
+  }, [hasUnpriced, totalAfterDiscountKobo, selectedServices, retentionPercent]);
+
+  const effectivePartPercent =
+    totalAfterDiscountKobo > 0
+      ? Math.round((partDepositKobo / totalAfterDiscountKobo) * 100)
+      : retentionPercent;
 
   const processingFeeConfigured =
     (settings.processingFeePercent || 0) > 0 ||
     (settings.processingFeeFlatKobo || 0) > 0;
 
-  const feeBaseKobo =
-    depositDueKobo > 0 ? depositDueKobo : totalAfterDiscountKobo;
-  const estimatedProcessingFeeKobo = useMemo(() => {
-    if (hasUnpriced || feeBaseKobo <= 0 || !processingFeeConfigured) return 0;
+  const dueBaseKobo =
+    paymentChoice === "full" ? totalAfterDiscountKobo : partDepositKobo;
+
+  const activeProcessingFeeKobo = useMemo(() => {
+    if (hasUnpriced || dueBaseKobo <= 0 || !processingFeeConfigured) return 0;
     return (
-      Math.round((feeBaseKobo * (settings.processingFeePercent || 0)) / 100) +
+      Math.round((dueBaseKobo * (settings.processingFeePercent || 0)) / 100) +
       (settings.processingFeeFlatKobo || 0)
     );
   }, [
     hasUnpriced,
-    feeBaseKobo,
+    dueBaseKobo,
     processingFeeConfigured,
     settings.processingFeePercent,
     settings.processingFeeFlatKobo,
   ]);
 
-  const canPayOnline = bachsReady && !hasUnpriced && depositDueKobo > 0;
-  const payingOnlineNow = paymentChoice === "pay_online" && canPayOnline;
-  const activeProcessingFeeKobo =
-    payingOnlineNow ||
-    (processingFeeConfigured && !hasUnpriced && totalAfterDiscountKobo > 0)
-      ? estimatedProcessingFeeKobo
-      : 0;
   const totalWithFeeKobo = totalAfterDiscountKobo + activeProcessingFeeKobo;
-  const dueNowKobo = payingOnlineNow
-    ? depositDueKobo + estimatedProcessingFeeKobo
-    : 0;
-  const balanceAtSalonKobo = Math.max(
-    0,
-    totalAfterDiscountKobo - (payingOnlineNow ? depositDueKobo : 0)
-  );
+  const dueNowKobo = !hasUnpriced && dueBaseKobo > 0 ? dueBaseKobo + activeProcessingFeeKobo : 0;
+  const balanceAtSalonKobo = Math.max(0, totalAfterDiscountKobo - dueBaseKobo);
+  const showPartOption = !hasUnpriced && totalAfterDiscountKobo > 0 && partDepositKobo < totalAfterDiscountKobo;
+  const payingOnlineNow = !hasUnpriced && dueBaseKobo > 0;
 
   const dateOptions = useMemo(() => {
     const days = Math.min(30, Math.max(7, settings.bookingWindowDays || 30));
@@ -479,8 +471,7 @@ export default function BookingFlow({
           whatsapp: whatsapp.trim(),
           email: email.trim() || undefined,
           notes: notes.trim() || undefined,
-          paymentChoice:
-            hasUnpriced || depositDueKobo <= 0 ? "pay_at_salon" : paymentChoice,
+          paymentChoice,
         }),
       });
       const data = (await res.json()) as {
@@ -1045,59 +1036,70 @@ export default function BookingFlow({
                 />
               </div>
 
-              {canPayOnline && (
+              {!hasUnpriced && totalAfterDiscountKobo > 0 && (
                 <div className="space-y-2.5 pt-2">
                   <p className="text-xs font-semibold tracking-wider text-ink uppercase">
-                    How would you like to pay?
+                    Payment option (required to confirm)
                   </p>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <label
-                      className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 text-sm transition ${
-                        paymentChoice === "pay_online"
-                          ? "border-brand bg-cream-alt ring-1 ring-brand"
-                          : "border-border bg-cream/40"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        checked={paymentChoice === "pay_online"}
-                        onChange={() => setPaymentChoice("pay_online")}
-                        className="accent-brand"
-                      />
-                      <span>
-                        <span className="block font-semibold text-ink">
-                          Pay deposit online
-                        </span>
-                        <span className="text-xs text-ink-soft">
-                          Secure Bachs checkout
-                        </span>
-                      </span>
-                    </label>
-                    {settings.payAtSalonEnabled && (
+                  <div className={`grid gap-3 ${showPartOption ? "sm:grid-cols-2" : ""}`}>
+                    {showPartOption && (
                       <label
-                        className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 text-sm transition ${
-                          paymentChoice === "pay_at_salon"
+                        className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-sm transition ${
+                          paymentChoice === "part"
                             ? "border-brand bg-cream-alt ring-1 ring-brand"
                             : "border-border bg-cream/40"
                         }`}
                       >
                         <input
                           type="radio"
-                          checked={paymentChoice === "pay_at_salon"}
-                          onChange={() => setPaymentChoice("pay_at_salon")}
-                          className="accent-brand"
+                          name="paymentChoice"
+                          checked={paymentChoice === "part"}
+                          onChange={() => setPaymentChoice("part")}
+                          className="mt-1 accent-brand"
                         />
                         <span>
                           <span className="block font-semibold text-ink">
-                            Pay at salon
+                            Pay part ({effectivePartPercent}% retention)
                           </span>
                           <span className="text-xs text-ink-soft">
-                            Settle when you visit
+                            {formatNaira(partDepositKobo)} now ·{" "}
+                            {formatNaira(
+                              totalAfterDiscountKobo - partDepositKobo
+                            )}{" "}
+                            at salon
                           </span>
                         </span>
                       </label>
                     )}
+                    <label
+                      className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-sm transition ${
+                        paymentChoice === "full" || !showPartOption
+                          ? "border-brand bg-cream-alt ring-1 ring-brand"
+                          : "border-border bg-cream/40"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentChoice"
+                        checked={paymentChoice === "full" || !showPartOption}
+                        onChange={() => setPaymentChoice("full")}
+                        className="mt-1 accent-brand"
+                      />
+                      <span>
+                        <span className="block font-semibold text-ink">
+                          Pay full (100%)
+                        </span>
+                        <span className="text-xs text-ink-soft">
+                          {formatNaira(totalAfterDiscountKobo)} now · ₦0 at salon
+                        </span>
+                      </span>
+                    </label>
                   </div>
+                  {!bachsReady && (
+                    <p className="text-xs text-ink-soft">
+                      Note: Online payment is finishing setup — check back shortly to pay online.
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -1346,15 +1348,23 @@ export default function BookingFlow({
                     {payingOnlineNow && (
                       <>
                         <div className="flex justify-between text-xs text-cream/85">
-                          <span>Due now</span>
+                          <span>
+                            Due now (
+                            {paymentChoice === "full" || !showPartOption
+                              ? "full"
+                              : `${effectivePartPercent}%`}{" "}
+                            + fee)
+                          </span>
                           <span className="font-semibold">
                             {formatNaira(dueNowKobo)}
                           </span>
                         </div>
-                        <div className="flex justify-between text-xs text-cream/70">
-                          <span>Balance at salon</span>
-                          <span>{formatNaira(balanceAtSalonKobo)}</span>
-                        </div>
+                        {balanceAtSalonKobo > 0 && (
+                          <div className="flex justify-between text-xs text-cream/70">
+                            <span>Balance at salon</span>
+                            <span>{formatNaira(balanceAtSalonKobo)}</span>
+                          </div>
+                        )}
                       </>
                     )}
                   </>

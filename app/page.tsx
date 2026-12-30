@@ -13,9 +13,9 @@ import {
   MapPin,
   MessageCircle,
 } from "lucide-react";
-import { FAQS, GALLERY_ITEMS } from "@/lib/site";
-import { getCafeMenu, getSettings, listServices } from "@/lib/db";
-import { formatDuration, formatNaira, formatSalonHoursSummary } from "@/lib/format";
+import { FAQS, GALLERY_ITEMS, HOME_SERVICES } from "@/lib/site";
+import { getCafeMenu, getSettings } from "@/lib/db";
+import { formatNaira, formatSalonHoursSummary } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -35,9 +35,8 @@ const STEPS = [
 ];
 
 export default async function Home() {
-  const [settings, services, cafe] = await Promise.all([
+  const [settings, cafe] = await Promise.all([
     getSettings(),
-    listServices(true),
     getCafeMenu(true),
   ]);
 
@@ -55,86 +54,68 @@ export default async function Home() {
         </div>
       )}
 
-      {/* Hero */}
-      <section className="bg-cream pb-16 pt-10 sm:pb-24 sm:pt-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-6">
-              <p
-                className="hero-rise inline-flex items-center gap-2 rounded-full border border-border bg-cream-alt px-3.5 py-1.5 text-xs font-medium text-brand"
-                style={{ animationDelay: "60ms" }}
-              >
-                <span className="h-2 w-2 rounded-full bg-brand" />
-                {settings.open24Hours ? "Open 24 hours · " : ""}
-                {settings.address}
-              </p>
+      {/* Hero — Full-bleed background visual with text overlay */}
+      <section className="relative flex min-h-[540px] w-full items-end overflow-hidden bg-brand-deep sm:min-h-[600px] sm:items-center lg:min-h-[680px]">
+        <Image
+          src="/images/braids-wavy.jpg"
+          alt="Cornrow braids into wavy lengths at The Salon Sisters NG"
+          fill
+          priority
+          sizes="100vw"
+          className="hero-image-settle object-cover object-center"
+        />
+        {/* Solid wine-tinted scrim for crisp text contrast (no black, no gradient) */}
+        <div
+          className="absolute inset-0 bg-brand-deep/65"
+          aria-hidden="true"
+        />
 
-              <h1
-                className="hero-rise mt-5 font-serif text-4xl font-bold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-6xl"
-                style={{ animationDelay: "140ms" }}
-              >
-                Hair salon and <span className="text-brand">café</span>, all in
-                one place.
-              </h1>
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-12 pt-20 sm:px-6 sm:py-20">
+          <div className="max-w-2xl">
+            <p
+              className="hero-rise inline-flex items-center gap-2 rounded-full border border-white/25 bg-brand-deep/60 px-3.5 py-1.5 text-xs font-medium text-cream backdrop-blur-sm"
+              style={{ animationDelay: "60ms" }}
+            >
+              <span className="h-2 w-2 rounded-full bg-cream" />
+              {settings.open24Hours ? "Open 24 hours · " : ""}
+              {settings.address}
+            </p>
 
-              <p
-                className="hero-rise mt-5 max-w-md text-base leading-relaxed text-ink-soft"
-                style={{ animationDelay: "220ms" }}
-              >
-                {settings.brandLine} Healthy hair, installs, wigs, braids, and
-                the TSS Café sit-out lounge in Lekki. Book straight online in
-                under two minutes.
-              </p>
+            <h1
+              className="hero-rise mt-5 font-serif text-4xl font-bold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl"
+              style={{ animationDelay: "140ms" }}
+            >
+              Hair salon and <span className="text-cream-alt">café</span>, all
+              in one place.
+            </h1>
 
-              <div
-                className="hero-rise mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
-                style={{ animationDelay: "300ms" }}
-              >
-                <Link
-                  href="/book"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover sm:w-auto"
-                >
-                  <Calendar className="h-4 w-4" />
-                  Book appointment
-                </Link>
-                <Link
-                  href="/cafe"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full border border-border bg-white px-6 py-3 text-sm font-medium text-ink transition hover:border-brand hover:text-brand sm:w-auto"
-                >
-                  <Coffee className="h-4 w-4 text-brand" />
-                  Explore TSS Café
-                </Link>
-              </div>
-            </div>
+            <p
+              className="hero-rise mt-4 max-w-lg text-base leading-relaxed text-cream sm:mt-5 sm:text-lg"
+              style={{ animationDelay: "220ms" }}
+            >
+              {settings.brandLine} Healthy hair, installs, wigs, braids, and the
+              TSS Café sit-out lounge in Lekki. Book straight online in under
+              two minutes.
+            </p>
 
-            <div className="lg:col-span-6">
-              <div className="relative">
-                <div
-                  className="hero-image-settle overflow-hidden rounded-2xl border border-border bg-cream-alt"
-                  style={{ animationDelay: "160ms" }}
-                >
-                  <Image
-                    src="/images/braids-wavy.jpg"
-                    alt="Cornrow braids into wavy lengths at The Salon Sisters NG"
-                    width={680}
-                    height={760}
-                    className="aspect-[4/5] max-h-[540px] w-full object-cover object-center"
-                    priority
-                  />
-                </div>
-                <div
-                  className="hero-rise hidden w-40 overflow-hidden rounded-xl border-4 border-cream bg-cream-alt shadow-lg sm:block sm:absolute sm:-bottom-6 sm:-left-6"
-                  style={{ animationDelay: "360ms" }}
-                >
-                  <Image
-                    src="/images/tss-cafe.jpg"
-                    alt="Guest enjoying a drink at TSS Café"
-                    width={220}
-                    height={260}
-                    className="aspect-[4/5] w-full object-cover object-center"
-                  />
-                </div>
-              </div>
+            <div
+              className="hero-rise mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center"
+              style={{ animationDelay: "300ms" }}
+            >
+              <Link
+                href="/book"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-cream px-6 py-3 text-sm font-semibold text-brand-deep transition hover:bg-white sm:w-auto"
+              >
+                <Calendar className="h-4 w-4" />
+                Book appointment
+              </Link>
+              <Link
+                href="/cafe"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full border border-white/40 bg-brand-deep/40 px-6 py-3 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white hover:text-brand-deep sm:w-auto"
+              >
+                <Coffee className="h-4 w-4" />
+                Explore TSS Café
+              </Link>
             </div>
           </div>
         </div>
@@ -165,49 +146,45 @@ export default async function Home() {
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {services.slice(0, 6).map((service, index) => (
-              <Reveal key={service.id} delay={(index % 3) * 90}>
-                <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white p-3 transition duration-300 hover:border-brand/50">
+            {HOME_SERVICES.map((service, index) => (
+              <Reveal key={service.slug} delay={(index % 3) * 90}>
+                <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-white transition-colors duration-300 hover:border-brand/60">
                   <Link
-                    href={`/services#${service.slug}`}
-                    className="block overflow-hidden rounded-xl bg-cream-alt"
+                    href="/services"
+                    className="relative block aspect-[4/3] w-full overflow-hidden bg-cream-alt"
                   >
                     <Image
-                      src={service.image_url || "/images/braids-heart.jpg"}
-                      alt={service.name}
+                      src={service.image}
+                      alt={service.alt}
                       width={500}
                       height={380}
-                      className="aspect-[4/3] w-full object-cover object-center transition duration-500 ease-out group-hover:scale-105"
+                      className="h-full w-full object-cover object-center transition duration-500 ease-out group-hover:scale-105"
                     />
                   </Link>
-                  <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
-                    <Link href={`/services#${service.slug}`}>
-                      <h3 className="font-serif text-xl font-bold text-ink transition group-hover:text-brand">
-                        {service.name}
-                      </h3>
-                    </Link>
-                    <p className="mt-1 flex-1 text-sm leading-relaxed text-ink-soft">
-                      {service.description}
-                    </p>
-                    <p className="mt-2 text-xs text-ink-soft">
-                      {formatDuration(service.duration_minutes)} ·{" "}
-                      <span className="font-semibold text-ink">
-                        {formatNaira(service.price_kobo)}
-                      </span>
-                    </p>
-                    <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs font-semibold">
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <Link href="/services">
+                        <h3 className="font-serif text-xl font-bold leading-snug text-ink transition group-hover:text-brand">
+                          {service.name}
+                        </h3>
+                      </Link>
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-soft">
+                        {service.description}
+                      </p>
+                    </div>
+                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
                       <Link
-                        href={`/book?service=${encodeURIComponent(service.slug)}`}
-                        className="inline-flex items-center gap-1 text-brand transition hover:text-ink"
+                        href="/services"
+                        className="text-xs font-semibold text-ink-soft transition hover:text-brand"
+                      >
+                        View details
+                      </Link>
+                      <Link
+                        href="/book"
+                        className="inline-flex items-center gap-1 rounded-full bg-brand px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-hover"
                       >
                         Book now
                         <ArrowUpRight className="h-3.5 w-3.5" />
-                      </Link>
-                      <Link
-                        href={`/services#${service.slug}`}
-                        className="text-ink-soft transition hover:text-brand"
-                      >
-                        Details
                       </Link>
                     </div>
                   </div>

@@ -1,5 +1,15 @@
 import { formatDuration, formatLagosDate, formatLagosTime, formatNaira } from "./format";
 
+export const EMAIL_SENDER_NAME = "The Salon Sisters";
+
+export function formatSenderFrom(raw?: string): string {
+  const value = (raw || process.env.RESEND_FROM_EMAIL || "").trim();
+  if (!value) return `${EMAIL_SENDER_NAME} <onboarding@resend.dev>`;
+  const match = value.match(/<([^>]+)>/);
+  const email = match ? match[1].trim() : value;
+  return `${EMAIL_SENDER_NAME} <${email}>`;
+}
+
 export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL);
 }
@@ -10,8 +20,8 @@ async function sendResendEmail(params: {
   html: string;
 }): Promise<{ sent: boolean; reason?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) {
+  const from = formatSenderFrom(process.env.RESEND_FROM_EMAIL);
+  if (!apiKey || !process.env.RESEND_FROM_EMAIL) {
     console.info("[email:skipped - Resend not configured]", params.subject, params.to);
     return { sent: false, reason: "RESEND_API_KEY not configured" };
   }
@@ -78,16 +88,20 @@ function emailShell(params: {
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e5d2d6;">
             <!-- Header Banner -->
             <tr>
-              <td style="background:#521c29;padding:34px 32px 30px;text-align:center;">
-                <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#f5eaed;">
-                  THE SALON SISTERS NG
-                </p>
+              <td style="background:#521c29;padding:30px 32px 28px;text-align:center;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto 14px;">
+                  <tr>
+                    <td style="background:#fcf8f3;border-radius:14px;padding:8px 16px;">
+                      <img src="${siteUrl}/images/salon-sisters-logo-cropped.png" alt="The Salon Sisters" width="140" style="display:block;max-width:140px;height:auto;border:0;" />
+                    </td>
+                  </tr>
+                </table>
                 ${
                   params.badge
-                    ? `<p style="margin:14px 0 0;"><span style="display:inline-block;background:#fcf8f3;color:#521c29;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:5px 14px;border-radius:999px;">${escapeHtml(params.badge)}</span></p>`
+                    ? `<p style="margin:8px 0 0;"><span style="display:inline-block;background:#fcf8f3;color:#521c29;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:5px 14px;border-radius:999px;">${escapeHtml(params.badge)}</span></p>`
                     : ""
                 }
-                <h1 style="margin:16px 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.18;font-weight:700;color:#ffffff;">
+                <h1 style="margin:14px 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.18;font-weight:700;color:#ffffff;">
                   ${escapeHtml(params.heading)}
                 </h1>
                 <p style="margin:0;font-size:14px;line-height:1.5;color:#f5eaed;">
