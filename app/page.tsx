@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
+import HeroBackgroundSlider from "@/components/HeroBackgroundSlider";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import {
   ArrowRight,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { FAQS, GALLERY_ITEMS, HOME_SERVICES } from "@/lib/site";
 import { getCafeMenu, getSettings } from "@/lib/db";
+import { getInstagramPosts } from "@/lib/instagram";
 import { formatNaira, formatSalonHoursSummary } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -35,9 +37,10 @@ const STEPS = [
 ];
 
 export default async function Home() {
-  const [settings, cafe] = await Promise.all([
+  const [settings, cafe, igPosts] = await Promise.all([
     getSettings(),
     getCafeMenu(true),
+    getInstagramPosts(4),
   ]);
 
   const salonHoursText = formatSalonHoursSummary(
@@ -54,16 +57,9 @@ export default async function Home() {
         </div>
       )}
 
-      {/* Hero — Full-bleed background visual with text overlay */}
+      {/* Hero — Full-bleed rotating background visuals with text overlay */}
       <section className="relative flex min-h-[540px] w-full items-end overflow-hidden bg-brand-deep sm:min-h-[600px] sm:items-center lg:min-h-[680px]">
-        <Image
-          src="/images/braids-wavy.jpg"
-          alt="Cornrow braids into wavy lengths at The Salon Sisters NG"
-          fill
-          priority
-          sizes="100vw"
-          className="hero-image-settle object-cover object-center"
-        />
+        <HeroBackgroundSlider />
         {/* Solid wine-tinted scrim for crisp text contrast (no black, no gradient) */}
         <div
           className="absolute inset-0 bg-brand-deep/65"
@@ -258,8 +254,8 @@ export default async function Home() {
               </p>
 
               {cafe.categories.length > 0 && cafe.items.length > 0 ? (
-                <div className="mt-8 rounded-2xl border border-border bg-white p-6 sm:p-7">
-                  <div className="grid gap-7 sm:grid-cols-2">
+                <div className="mt-6 rounded-2xl border border-border bg-white p-5 sm:p-6">
+                  <div className="grid gap-6 sm:grid-cols-2">
                     {cafe.categories.slice(0, 2).map((cat) => {
                       const catItems = cafe.items.filter(
                         (i) => i.category_id === cat.id
@@ -267,20 +263,22 @@ export default async function Home() {
                       if (catItems.length === 0) return null;
                       return (
                         <div key={cat.id}>
-                          <h3 className="text-xs font-semibold tracking-wider text-brand uppercase">
+                          <h3 className="text-[11px] font-semibold tracking-wider text-brand uppercase">
                             {cat.name}
                           </h3>
                           <ul className="mt-3 space-y-2.5">
-                            {catItems.slice(0, 4).map((item) => (
+                            {catItems.slice(0, 3).map((item) => (
                               <li
                                 key={item.id}
-                                className="flex items-baseline justify-between gap-3 border-b border-dashed border-border pb-2 text-sm text-ink-soft"
+                                className="flex items-baseline justify-between gap-3 border-b border-dashed border-border pb-2 text-sm text-ink-soft last:border-0 last:pb-0"
                               >
-                                <span>{item.name}</span>
-                                <span className="shrink-0 text-xs font-semibold text-ink">
+                                <span className="min-w-0 truncate text-ink">
+                                  {item.name}
+                                </span>
+                                <span className="shrink-0 text-xs font-semibold text-brand">
                                   {item.price_kobo !== null
                                     ? formatNaira(item.price_kobo)
-                                    : "In-store"}
+                                    : "Complimentary"}
                                 </span>
                               </li>
                             ))}
@@ -291,9 +289,8 @@ export default async function Home() {
                   </div>
                 </div>
               ) : (
-                <div className="mt-6 rounded-2xl border border-border bg-white p-6 text-sm text-ink-soft">
-                  Our updated menu is available in the lounge or via our current
-                  Google Drive menu link below.
+                <div className="mt-6 rounded-2xl border border-border bg-white p-5 text-sm text-ink-soft">
+                  Ask our team in the lounge for today&apos;s TSS Café menu.
                 </div>
               )}
 
@@ -302,18 +299,9 @@ export default async function Home() {
                   href="/cafe"
                   className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover sm:w-auto"
                 >
-                  Visit TSS Café page
+                  View full TSS Café menu
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-                <a
-                  href={settings.cafeDriveMenuUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-6 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand sm:w-auto"
-                >
-                  Open Drive menu
-                  <ExternalLink className="h-3.5 w-3.5 text-brand" />
-                </a>
               </div>
             </div>
           </div>
@@ -353,22 +341,41 @@ export default async function Home() {
           </div>
 
           <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {GALLERY_ITEMS.slice(0, 4).map((item, index) => (
-              <Reveal key={item.src} delay={index * 80}>
-                <Link
-                  href="/gallery"
-                  className="group block overflow-hidden rounded-xl border border-border bg-white"
-                >
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    width={420}
-                    height={500}
-                    className="aspect-[4/5] w-full object-cover object-center transition duration-500 ease-out group-hover:scale-105"
-                  />
-                </Link>
-              </Reveal>
-            ))}
+            {igPosts.length > 0
+              ? igPosts.map((post, index) => (
+                  <Reveal key={post.id} delay={index * 80}>
+                    <a
+                      href={post.permalink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group relative block overflow-hidden rounded-xl border border-border bg-white"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={post.imageUrl}
+                        alt={post.caption || "The Salon Sisters NG on Instagram"}
+                        loading="lazy"
+                        className="aspect-[4/5] w-full object-cover object-center transition duration-500 ease-out group-hover:scale-105"
+                      />
+                    </a>
+                  </Reveal>
+                ))
+              : GALLERY_ITEMS.slice(0, 4).map((item, index) => (
+                  <Reveal key={item.src} delay={index * 80}>
+                    <Link
+                      href="/gallery"
+                      className="group block overflow-hidden rounded-xl border border-border bg-white"
+                    >
+                      <Image
+                        src={item.src}
+                        alt={item.alt}
+                        width={420}
+                        height={500}
+                        className="aspect-[4/5] w-full object-cover object-center transition duration-500 ease-out group-hover:scale-105"
+                      />
+                    </Link>
+                  </Reveal>
+                ))}
           </div>
         </div>
       </section>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GalleryGrid from "@/components/GalleryGrid";
+import InstagramFeed from "@/components/InstagramFeed";
 import { ArrowRight, Calendar, Instagram } from "lucide-react";
 import { getSettings } from "@/lib/db";
 
@@ -57,6 +58,8 @@ export default async function GalleryPage() {
           </div>
         </div>
       </section>
+
+      <InstagramFeed limit={20} />
 
       <GalleryGrid />
 

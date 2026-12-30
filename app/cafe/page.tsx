@@ -140,10 +140,10 @@ export default async function CafePage() {
                                 </p>
                               )}
                             </div>
-                            <span className="shrink-0 text-xs font-semibold text-ink">
+                            <span className="shrink-0 text-xs font-semibold text-brand">
                               {item.price_kobo !== null
                                 ? formatNaira(item.price_kobo)
-                                : "In-store"}
+                                : "Complimentary"}
                             </span>
                           </li>
                         ))}
