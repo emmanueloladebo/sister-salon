@@ -45,10 +45,10 @@ type Props = {
 };
 
 const STEPS = [
-  { id: 1, label: "Stylist" },
-  { id: 2, label: "Services" },
-  { id: 3, label: "Date & Time" },
-  { id: 4, label: "Details" },
+  { id: 1, label: "Stylist", short: "Stylist" },
+  { id: 2, label: "Services", short: "Services" },
+  { id: 3, label: "Date & Time", short: "Time" },
+  { id: 4, label: "Details", short: "Details" },
 ] as const;
 
 function getDateParts(dateStr: string) {
@@ -118,6 +118,7 @@ export default function BookingFlow({
   const [searchQuery, setSearchQuery] = useState("");
 
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
+  const [datePage, setDatePage] = useState(0);
   const [slots, setSlots] = useState<SlotItem[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<SlotItem | null>(null);
@@ -533,10 +534,10 @@ export default function BookingFlow({
   const onPrimaryAction = step === 4 ? handleCompleteBooking : handleNext;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-36 pt-6 sm:px-6 sm:pt-10 lg:pb-16">
-      {/* Header + Segmented Pill Progress */}
+    <div className="mx-auto w-full max-w-6xl overflow-x-clip px-4 pb-36 pt-6 sm:px-6 sm:pt-10 lg:pb-16">
+      {/* Header + Segmented Pill Progress (fits 100% on mobile, no horizontal scroll) */}
       <div className="mb-7 flex flex-col gap-5 sm:mb-9 lg:flex-row lg:items-end lg:justify-between">
-        <div>
+        <div className="min-w-0">
           <p className="text-xs font-semibold tracking-[0.16em] text-brand uppercase">
             The Salon Sisters NG
           </p>
@@ -548,21 +549,20 @@ export default function BookingFlow({
           </h1>
         </div>
 
-        {/* Distinct Segmented Step Control */}
         <ol
           aria-label="Booking progress"
-          className="inline-flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-cream-alt p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="grid w-full grid-cols-4 gap-1 rounded-2xl border border-border bg-cream-alt p-1 sm:inline-flex sm:w-auto sm:rounded-full"
         >
           {STEPS.map((s) => {
             const active = step === s.id;
             const done = step > s.id;
             return (
-              <li key={s.id} className="shrink-0">
+              <li key={s.id} className="min-w-0">
                 <button
                   type="button"
                   onClick={() => s.id < step && goToStep(s.id)}
                   disabled={s.id > step}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+                  className={`flex w-full flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-2 text-[11px] font-semibold transition sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3.5 sm:text-xs ${
                     active
                       ? "bg-brand text-white"
                       : done
@@ -575,7 +575,8 @@ export default function BookingFlow({
                   ) : (
                     <span className="opacity-75">{s.id}</span>
                   )}
-                  <span>{s.label}</span>
+                  <span className="truncate sm:hidden">{s.short}</span>
+                  <span className="hidden sm:inline">{s.label}</span>
                 </button>
               </li>
             );
@@ -586,7 +587,7 @@ export default function BookingFlow({
       {/* Main Split: Warm Cream Workspace (left) + Signature Deep Burgundy Live Pass (right) */}
       <div className="grid items-start gap-7 lg:grid-cols-12">
         {/* LEFT WORKSPACE */}
-        <div className="lg:col-span-8">
+        <div className="min-w-0 lg:col-span-8">
           {/* STEP 1: STYLIST CARDS */}
           {step === 1 && (
             <div className="space-y-4">
@@ -704,7 +705,7 @@ export default function BookingFlow({
                   />
                 </div>
 
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex flex-wrap items-center gap-2 pb-1">
                   {categories.map((cat) => {
                     const active = activeCategory === cat;
                     return (
@@ -712,7 +713,7 @@ export default function BookingFlow({
                         key={cat}
                         type="button"
                         onClick={() => setActiveCategory(cat)}
-                        className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                           active
                             ? "bg-brand-deep text-cream"
                             : "border border-border bg-white text-ink-soft hover:border-brand hover:text-brand"
@@ -737,7 +738,7 @@ export default function BookingFlow({
                     return (
                       <article
                         key={service.id}
-                        className={`flex h-full flex-col justify-between rounded-3xl border p-4 transition ${
+                        className={`flex h-full min-w-0 flex-col justify-between rounded-3xl border p-4 transition ${
                           selected
                             ? "border-brand bg-cream-alt ring-1 ring-brand"
                             : "border-border bg-white hover:border-brand/40"
@@ -853,42 +854,68 @@ export default function BookingFlow({
                 </span>
               </div>
 
-              <div className="mt-5 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {dateOptions.map((d) => {
-                  const active = selectedDate === d;
-                  const parts = getDateParts(d);
-                  const isToday = d === todayStr;
-                  return (
+              <div className="mt-5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold tracking-wider text-ink-soft uppercase">
+                    Select Date
+                  </p>
+                  <div className="flex items-center gap-1.5">
                     <button
-                      key={d}
                       type="button"
-                      onClick={() => setSelectedDate(d)}
-                      className={`flex min-w-[70px] shrink-0 flex-col items-center rounded-2xl border px-3 py-3 transition ${
-                        active
-                          ? "border-brand bg-brand text-white"
-                          : "border-border bg-cream/60 text-ink hover:border-brand"
-                      }`}
+                      disabled={datePage === 0}
+                      onClick={() => setDatePage((p) => Math.max(0, p - 1))}
+                      className="rounded-full border border-border bg-cream px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-brand disabled:opacity-40"
                     >
-                      <span
-                        className={`text-[10px] font-semibold uppercase ${
-                          active ? "text-white/80" : "text-ink-soft"
-                        }`}
-                      >
-                        {isToday ? "Today" : parts.weekday}
-                      </span>
-                      <span className="mt-0.5 font-serif text-xl font-bold">
-                        {parts.day}
-                      </span>
-                      <span
-                        className={`text-[10px] ${
-                          active ? "text-white/80" : "text-ink-soft"
-                        }`}
-                      >
-                        {parts.month}
-                      </span>
+                      Prev
                     </button>
-                  );
-                })}
+                    <button
+                      type="button"
+                      disabled={(datePage + 1) * 7 >= dateOptions.length}
+                      onClick={() => setDatePage((p) => p + 1)}
+                      className="rounded-full border border-border bg-cream px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-brand disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+                  {dateOptions.slice(datePage * 7, datePage * 7 + 7).map((d) => {
+                    const active = selectedDate === d;
+                    const parts = getDateParts(d);
+                    const isToday = d === todayStr;
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => setSelectedDate(d)}
+                        className={`flex min-w-0 flex-col items-center rounded-2xl border px-1.5 py-2.5 transition ${
+                          active
+                            ? "border-brand bg-brand text-white"
+                            : "border-border bg-cream/60 text-ink hover:border-brand"
+                        }`}
+                      >
+                        <span
+                          className={`text-[10px] font-semibold uppercase ${
+                            active ? "text-white/80" : "text-ink-soft"
+                          }`}
+                        >
+                          {isToday ? "Today" : parts.weekday}
+                        </span>
+                        <span className="mt-0.5 font-serif text-lg font-bold sm:text-xl">
+                          {parts.day}
+                        </span>
+                        <span
+                          className={`text-[10px] ${
+                            active ? "text-white/80" : "text-ink-soft"
+                          }`}
+                        >
+                          {parts.month}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="mt-7">
@@ -1125,7 +1152,7 @@ export default function BookingFlow({
         </div>
 
         {/* RIGHT: SIGNATURE DEEP BURGUNDY STICKY APPOINTMENT PASS */}
-        <aside className="lg:sticky lg:top-24 lg:col-span-4">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:col-span-4">
           <div className="rounded-3xl bg-brand-deep p-6 text-cream">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[11px] font-semibold tracking-[0.16em] text-cream/65 uppercase">
