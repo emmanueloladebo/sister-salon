@@ -34,7 +34,6 @@ function SalonMenuIcon({ open }: { open: boolean }) {
         </>
       ) : (
         <>
-          {/* Minimal salon styling comb */}
           <path
             d="M3.5 8.5H20.5"
             stroke="currentColor"
@@ -95,7 +94,7 @@ export default function Header() {
           />
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm font-medium md:flex">
+        <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
           {NAV_LINKS.map((link) => {
             const active =
               link.href === "/"
@@ -118,15 +117,13 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2.5">
-          <a
+          <Link
             href={SITE.bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             className="hidden items-center gap-1.5 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover md:inline-flex"
           >
             Book appointment
             <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
+          </Link>
 
           <button
             type="button"
@@ -141,7 +138,6 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
       {open && (
         <div className="border-t border-border bg-cream px-4 pb-5 pt-3 md:hidden">
           <nav className="flex flex-col space-y-1">
@@ -167,15 +163,14 @@ export default function Header() {
             })}
           </nav>
 
-          <a
+          <Link
             href={SITE.bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
             className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
           >
-            Book on KindlyBook
+            Book appointment
             <ArrowUpRight className="h-4 w-4" />
-          </a>
+          </Link>
         </div>
       )}
     </header>

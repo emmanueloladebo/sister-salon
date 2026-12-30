@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "The Salon Sisters NG",
     short_name: "Salon Sisters",
     description:
-      "24-hour hair salon and TSS Café sit-out lounge at No 1, Ayinde Goroso, Lekki.",
+      "Hair salon and TSS Café sit-out lounge at No 1 Ayigoro, Lekki.",
     start_url: "/",
     display: "standalone",
     background_color: "#fcf8f3",

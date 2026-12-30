@@ -13,32 +13,48 @@ import {
   MapPin,
   MessageCircle,
 } from "lucide-react";
-import {
-  CAFE_MENU_PLACEHOLDERS,
-  FAQS,
-  GALLERY_ITEMS,
-  SERVICES,
-  SITE,
-} from "@/lib/site";
+import { FAQS, GALLERY_ITEMS } from "@/lib/site";
+import { getCafeMenu, getSettings, listServices } from "@/lib/db";
+import { formatDuration, formatNaira, formatSalonHoursSummary } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
 
 const STEPS = [
   {
-    title: "Pick your style",
-    note: "Look through our hair services and recent work to see what fits you best.",
+    title: "Pick your service",
+    note: "Browse our hair services, durations, and available stylists online.",
   },
   {
-    title: "Book on KindlyBook",
-    note: "Choose your preferred time slot. The salon is open 24 hours every day.",
+    title: "Choose your time",
+    note: "See real open slots and book in under two minutes — no account needed.",
   },
   {
     title: "Come in & relax",
-    note: "Visit us at No 1, Ayinde Goroso, Lekki and enjoy TSS Café while you get styled.",
+    note: "Visit us in Lekki and enjoy the TSS Café sit-out lounge during your stay.",
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const [settings, services, cafe] = await Promise.all([
+    getSettings(),
+    listServices(true),
+    getCafeMenu(true),
+  ]);
+
+  const salonHoursText = formatSalonHoursSummary(
+    settings.open24Hours,
+    settings.walkInHours
+  );
+  const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(settings.mapQuery)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+
   return (
     <>
+      {settings.announcementText && (
+        <div className="bg-brand px-4 py-2 text-center text-xs font-medium text-white">
+          {settings.announcementText}
+        </div>
+      )}
+
       {/* Hero */}
       <section className="bg-cream pb-16 pt-10 sm:pb-24 sm:pt-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -49,39 +65,38 @@ export default function Home() {
                 style={{ animationDelay: "60ms" }}
               >
                 <span className="h-2 w-2 rounded-full bg-brand" />
-                Open 24 hours · {SITE.address}
+                {settings.open24Hours ? "Open 24 hours · " : ""}
+                {settings.address}
               </p>
 
               <h1
                 className="hero-rise mt-5 font-serif text-4xl font-bold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-6xl"
                 style={{ animationDelay: "140ms" }}
               >
-                Hair salon and <span className="text-brand">café</span>, open
-                day and night.
+                Hair salon and <span className="text-brand">café</span>, all in
+                one place.
               </h1>
 
               <p
                 className="hero-rise mt-5 max-w-md text-base leading-relaxed text-ink-soft"
                 style={{ animationDelay: "220ms" }}
               >
-                Healthy hair, installs, wigs, braids, and the TSS Café sit-out
-                lounge — all together in Lekki. Book straight on KindlyBook or
-                chat with us on WhatsApp.
+                {settings.brandLine} Healthy hair, installs, wigs, braids, and
+                the TSS Café sit-out lounge in Lekki. Book straight online in
+                under two minutes.
               </p>
 
               <div
                 className="hero-rise mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
                 style={{ animationDelay: "300ms" }}
               >
-                <a
-                  href={SITE.bookingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/book"
                   className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover sm:w-auto"
                 >
                   <Calendar className="h-4 w-4" />
-                  Book on KindlyBook
-                </a>
+                  Book appointment
+                </Link>
                 <Link
                   href="/cafe"
                   className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full border border-border bg-white px-6 py-3 text-sm font-medium text-ink transition hover:border-brand hover:text-brand sm:w-auto"
@@ -103,7 +118,7 @@ export default function Home() {
                     alt="Cornrow braids into wavy lengths at The Salon Sisters NG"
                     width={680}
                     height={760}
-                    className="aspect-[4/5] max-h-[540px] w-full object-cover"
+                    className="aspect-[4/5] max-h-[540px] w-full object-cover object-center"
                     priority
                   />
                 </div>
@@ -137,7 +152,7 @@ export default function Home() {
                 Everything for your hair
               </h2>
               <p className="mt-2 max-w-md text-sm text-ink-soft">
-                Choose a service to learn more or book directly on KindlyBook.
+                Choose a service to view details or book directly online.
               </p>
             </div>
             <Link
@@ -150,42 +165,46 @@ export default function Home() {
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((service, index) => (
+            {services.slice(0, 6).map((service, index) => (
               <Reveal key={service.id} delay={(index % 3) * 90}>
                 <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white p-3 transition duration-300 hover:border-brand/50">
                   <Link
-                    href={`/services#${service.id}`}
+                    href={`/services#${service.slug}`}
                     className="block overflow-hidden rounded-xl bg-cream-alt"
                   >
                     <Image
-                      src={service.image}
-                      alt={service.alt}
+                      src={service.image_url || "/images/braids-heart.jpg"}
+                      alt={service.name}
                       width={500}
                       height={380}
-                      className="aspect-[4/3] w-full object-cover transition duration-500 ease-out group-hover:scale-105"
+                      className="aspect-[4/3] w-full object-cover object-center transition duration-500 ease-out group-hover:scale-105"
                     />
                   </Link>
                   <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
-                    <Link href={`/services#${service.id}`}>
+                    <Link href={`/services#${service.slug}`}>
                       <h3 className="font-serif text-xl font-bold text-ink transition group-hover:text-brand">
                         {service.name}
                       </h3>
                     </Link>
                     <p className="mt-1 flex-1 text-sm leading-relaxed text-ink-soft">
-                      {service.shortNote}
+                      {service.description}
                     </p>
-                    <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs font-semibold">
-                      <a
-                        href={SITE.bookingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    <p className="mt-2 text-xs text-ink-soft">
+                      {formatDuration(service.duration_minutes)} ·{" "}
+                      <span className="font-semibold text-ink">
+                        {formatNaira(service.price_kobo)}
+                      </span>
+                    </p>
+                    <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs font-semibold">
+                      <Link
+                        href={`/book?service=${encodeURIComponent(service.slug)}`}
                         className="inline-flex items-center gap-1 text-brand transition hover:text-ink"
                       >
                         Book now
                         <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
+                      </Link>
                       <Link
-                        href={`/services#${service.id}`}
+                        href={`/services#${service.slug}`}
                         className="text-ink-soft transition hover:text-brand"
                       >
                         Details
@@ -228,7 +247,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TSS Café — Light Editorial Feature */}
+      {/* TSS Café — Light Editorial Feature (No invented menu items) */}
       <section className="border-t border-border bg-cream-alt py-16 sm:py-24">
         <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
@@ -254,47 +273,52 @@ export default function Home() {
               </h2>
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-brand">
                 <Clock className="h-4 w-4" />
-                {SITE.cafeHours}
+                {settings.cafeHours}
               </p>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
                 Sit back and enjoy the café lounge while you wait or after your
-                appointment. View the menu preview below or open the full Google
-                Drive menu directly.
+                appointment.
               </p>
 
-              <div className="mt-8 rounded-2xl border border-border bg-white p-6 sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
-                  <p className="font-serif text-xl font-bold text-ink">
-                    Menu Preview
-                  </p>
-                  <span className="text-xs font-medium text-ink-soft">
-                    Sample menu — final items to confirm
-                  </span>
+              {cafe.categories.length > 0 && cafe.items.length > 0 ? (
+                <div className="mt-8 rounded-2xl border border-border bg-white p-6 sm:p-7">
+                  <div className="grid gap-7 sm:grid-cols-2">
+                    {cafe.categories.slice(0, 2).map((cat) => {
+                      const catItems = cafe.items.filter(
+                        (i) => i.category_id === cat.id
+                      );
+                      if (catItems.length === 0) return null;
+                      return (
+                        <div key={cat.id}>
+                          <h3 className="text-xs font-semibold tracking-wider text-brand uppercase">
+                            {cat.name}
+                          </h3>
+                          <ul className="mt-3 space-y-2.5">
+                            {catItems.slice(0, 4).map((item) => (
+                              <li
+                                key={item.id}
+                                className="flex items-baseline justify-between gap-3 border-b border-dashed border-border pb-2 text-sm text-ink-soft"
+                              >
+                                <span>{item.name}</span>
+                                <span className="shrink-0 text-xs font-semibold text-ink">
+                                  {item.price_kobo !== null
+                                    ? formatNaira(item.price_kobo)
+                                    : "In-store"}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-
-                <div className="mt-5 grid gap-7 sm:grid-cols-2">
-                  {CAFE_MENU_PLACEHOLDERS.slice(0, 2).map((sec) => (
-                    <div key={sec.title}>
-                      <h3 className="text-xs font-semibold tracking-wider text-brand uppercase">
-                        {sec.title}
-                      </h3>
-                      <ul className="mt-3 space-y-2.5">
-                        {sec.rows.slice(0, 3).map((row) => (
-                          <li
-                            key={row.name}
-                            className="flex items-baseline justify-between gap-3 border-b border-dashed border-border pb-2 text-sm text-ink-soft"
-                          >
-                            <span>{row.name}</span>
-                            <span className="shrink-0 text-xs font-semibold text-ink">
-                              {row.price}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+              ) : (
+                <div className="mt-6 rounded-2xl border border-border bg-white p-6 text-sm text-ink-soft">
+                  Our updated menu is available in the lounge or via our current
+                  Google Drive menu link below.
                 </div>
-              </div>
+              )}
 
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
@@ -305,7 +329,7 @@ export default function Home() {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <a
-                  href={SITE.cafeMenuUrl}
+                  href={settings.cafeDriveMenuUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-6 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand sm:w-auto"
@@ -333,12 +357,12 @@ export default function Home() {
               <p className="mt-1.5 text-sm text-ink-soft">
                 A look at recent styles from{" "}
                 <a
-                  href={SITE.instagramUrl}
+                  href={settings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-ink underline underline-offset-4 hover:text-brand"
                 >
-                  {SITE.handle}
+                  {settings.instagramHandle}
                 </a>
               </p>
             </div>
@@ -388,7 +412,7 @@ export default function Home() {
               A quick rundown on hours, booking, and directions. Still have a
               question?{" "}
               <a
-                href={SITE.whatsappUrl}
+                href={settings.whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-brand underline underline-offset-4 transition hover:text-ink"
@@ -455,45 +479,43 @@ export default function Home() {
                 <div className="flex items-start gap-3">
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                   <div>
-                    <p className="font-semibold text-ink">Open 24 hours</p>
+                    <p className="font-semibold text-ink">Opening hours</p>
                     <p>
-                      {SITE.salonHours}. TSS Café: {SITE.cafeHours}.
+                      {salonHoursText}. TSS Café: {settings.cafeHours}.
                     </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                   <div>
-                    <p className="font-semibold text-ink">{SITE.address}</p>
+                    <p className="font-semibold text-ink">{settings.address}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                   <div>
                     <a
-                      href={SITE.whatsappUrl}
+                      href={settings.whatsappLink}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-semibold text-ink underline underline-offset-4 transition hover:text-brand"
                     >
-                      WhatsApp: {SITE.phoneDisplay}
+                      WhatsApp: {settings.whatsapp}
                     </a>
                   </div>
                 </div>
               </div>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <a
-                  href={SITE.bookingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/book"
                   className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover sm:w-auto"
                 >
                   <Calendar className="h-4 w-4" />
-                  Book on KindlyBook
-                </a>
+                  Book appointment
+                </Link>
                 <a
-                  href={SITE.whatsappUrl}
+                  href={settings.whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-5 py-3 text-sm font-medium text-ink transition hover:border-brand hover:text-brand sm:w-auto"
@@ -502,7 +524,7 @@ export default function Home() {
                   WhatsApp
                 </a>
                 <a
-                  href={SITE.instagramUrl}
+                  href={settings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-5 py-3 text-sm font-medium text-ink transition hover:border-brand hover:text-brand sm:w-auto"
@@ -515,8 +537,8 @@ export default function Home() {
 
             <div className="overflow-hidden rounded-2xl border border-border bg-white lg:col-span-7">
               <iframe
-                title={`${SITE.address} — Google Maps`}
-                src={SITE.mapEmbedUrl}
+                title={`${settings.address} — Google Maps`}
+                src={mapEmbedUrl}
                 className="h-80 w-full border-0 sm:h-96"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

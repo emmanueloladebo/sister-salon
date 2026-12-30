@@ -5,10 +5,10 @@ import { ArrowRight, CheckCircle2, Mail } from "lucide-react";
 
 export default function NewsletterSignup() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "error" | "success">("idle");
   const [message, setMessage] = useState("");
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const trimmed = email.trim();
 
@@ -18,25 +18,33 @@ export default function NewsletterSignup() {
       return;
     }
 
-    // Concept preview: stores locally until connected to an email service (e.g. Mailchimp, Resend).
+    setStatus("submitting");
+    setMessage("");
     try {
-      const existing = JSON.parse(
-        window.localStorage.getItem("tss_newsletter_emails") || "[]"
-      ) as string[];
-      if (!existing.includes(trimmed)) {
-        existing.push(trimmed);
-        window.localStorage.setItem(
-          "tss_newsletter_emails",
-          JSON.stringify(existing)
-        );
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed, source: "website" }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        message?: string;
+        alreadySubscribed?: boolean;
+      };
+      if (!res.ok) {
+        setStatus("error");
+        setMessage(data.error || "Could not save your email. Please try again.");
+        return;
       }
+      setStatus("success");
+      setMessage(
+        data.message || "You're on the list. We'll only send updates worth reading."
+      );
+      setEmail("");
     } catch {
-      // Ignore storage errors in private browsing
+      setStatus("error");
+      setMessage("Network error. Please try again.");
     }
-
-    setStatus("success");
-    setMessage("You're on the list. We'll only send updates worth reading.");
-    setEmail("");
   }
 
   return (
@@ -45,7 +53,7 @@ export default function NewsletterSignup() {
         <div className="flex items-start gap-3 rounded-2xl border border-brand/25 bg-white px-4 py-3.5 text-sm text-ink">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
           <div>
-            <p className="font-semibold">Thanks for joining!</p>
+            <p className="font-semibold">All set</p>
             <p className="mt-0.5 text-xs text-ink-soft">{message}</p>
           </div>
         </div>
@@ -74,9 +82,10 @@ export default function NewsletterSignup() {
             </div>
             <button
               type="submit"
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
+              disabled={status === "submitting"}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-60"
             >
-              Join list
+              {status === "submitting" ? "Joining..." : "Join list"}
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>

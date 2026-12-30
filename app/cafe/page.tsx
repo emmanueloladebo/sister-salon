@@ -10,15 +10,24 @@ import {
   MapPin,
   MessageCircle,
 } from "lucide-react";
-import { CAFE_MENU_PLACEHOLDERS, SITE } from "@/lib/site";
+import { getCafeMenu, getSettings } from "@/lib/db";
+import { formatNaira } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "TSS Café",
   description:
-    "TSS Café, the sit-out lounge at The Salon Sisters NG, No 1, Ayinde Goroso, Lekki. Open every day, 9am to 7pm.",
+    "TSS Café, the sit-out lounge at The Salon Sisters NG, No 1 Ayigoro, Lekki. Open every day, 9am to 7pm.",
 };
 
-export default function CafePage() {
+export const dynamic = "force-dynamic";
+
+export default async function CafePage() {
+  const [settings, cafe] = await Promise.all([
+    getSettings(),
+    getCafeMenu(true),
+  ]);
+  const hasRealMenu = cafe.categories.length > 0 && cafe.items.length > 0;
+
   return (
     <>
       {/* Editorial Hero */}
@@ -37,7 +46,7 @@ export default function CafePage() {
 
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <a
-              href={SITE.cafeMenuUrl}
+              href={settings.cafeDriveMenuUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand px-7 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
@@ -46,7 +55,7 @@ export default function CafePage() {
               <ExternalLink className="h-4 w-4" />
             </a>
             <a
-              href={SITE.whatsappUrl}
+              href={settings.whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-border bg-white px-7 py-3 text-sm font-medium text-ink transition hover:border-brand hover:text-brand"
@@ -59,11 +68,11 @@ export default function CafePage() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-ink-soft">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-brand" />
-              {SITE.cafeHours}
+              {settings.cafeHours}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-brand" />
-              {SITE.address}
+              {settings.address}
             </span>
           </div>
         </div>
@@ -87,7 +96,7 @@ export default function CafePage() {
         </Reveal>
       </section>
 
-      {/* Menu Board (Clearly Marked Placeholders) */}
+      {/* Admin-managed Menu Section (No invented sample items) */}
       <section className="bg-cream py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
@@ -95,47 +104,60 @@ export default function CafePage() {
               Café Menu
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-ink sm:text-5xl">
-              Menu preview
+              {hasRealMenu ? "On the menu" : "View our current menu"}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-base">
-              The items below are sample demo entries ready to be swapped with
-              the official TSS Café menu and prices. You can open the current
-              Google Drive menu anytime.
-            </p>
+            {!hasRealMenu && (
+              <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-base">
+                Our digital menu is being updated by the TSS Café team. Use the
+                button below to view the current Google Drive menu, or ask us in
+                the lounge.
+              </p>
+            )}
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {CAFE_MENU_PLACEHOLDERS.map((section, idx) => (
-              <Reveal key={section.title} delay={idx * 90}>
-                <div className="h-full rounded-3xl border border-border bg-white p-7 sm:p-8">
-                  <h3 className="font-serif text-2xl font-bold text-ink">
-                    {section.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs text-ink-soft">
-                    {section.description}
-                  </p>
-
-                  <ul className="mt-7 space-y-3.5">
-                    {section.rows.map((row) => (
-                      <li
-                        key={row.name}
-                        className="flex items-baseline justify-between gap-3 border-b border-dashed border-border pb-3 text-sm text-ink-soft last:border-0 last:pb-0"
-                      >
-                        <span>{row.name}</span>
-                        <span className="shrink-0 text-xs font-semibold text-ink">
-                          {row.price}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          {hasRealMenu && (
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {cafe.categories.map((cat, idx) => {
+                const items = cafe.items.filter((i) => i.category_id === cat.id);
+                if (items.length === 0) return null;
+                return (
+                  <Reveal key={cat.id} delay={idx * 90}>
+                    <div className="h-full rounded-3xl border border-border bg-white p-7 sm:p-8">
+                      <h3 className="font-serif text-2xl font-bold text-ink">
+                        {cat.name}
+                      </h3>
+                      <ul className="mt-6 space-y-3.5">
+                        {items.map((item) => (
+                          <li
+                            key={item.id}
+                            className="flex items-baseline justify-between gap-3 border-b border-dashed border-border pb-3 text-sm text-ink-soft last:border-0 last:pb-0"
+                          >
+                            <div>
+                              <p className="font-medium text-ink">{item.name}</p>
+                              {item.description && (
+                                <p className="mt-0.5 text-xs text-ink-soft">
+                                  {item.description}
+                                </p>
+                              )}
+                            </div>
+                            <span className="shrink-0 text-xs font-semibold text-ink">
+                              {item.price_kobo !== null
+                                ? formatNaira(item.price_kobo)
+                                : "In-store"}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+          )}
 
           <div className="mt-10 text-center">
             <a
-              href={SITE.cafeMenuUrl}
+              href={settings.cafeDriveMenuUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-border bg-white px-7 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
@@ -147,7 +169,6 @@ export default function CafePage() {
         </div>
       </section>
 
-      {/* Calm Closing CTA Band */}
       <section className="border-t border-border bg-cream-alt py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-border bg-white p-8 sm:p-12 md:flex-row md:items-center">
@@ -156,21 +177,18 @@ export default function CafePage() {
                 Coming in for hair too?
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-base">
-                Book your salon appointment directly on KindlyBook. The hair
-                salon is open 24 hours.
+                Book your salon appointment directly online in under two minutes.
               </p>
             </div>
 
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <a
-                href={SITE.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/book"
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
               >
                 <Calendar className="h-4 w-4" />
-                Book salon slot
-              </a>
+                Book appointment
+              </Link>
               <Link
                 href="/contact"
                 className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full border border-border bg-cream px-6 py-3 text-sm font-medium text-ink transition hover:border-brand hover:text-brand"

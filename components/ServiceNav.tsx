@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SERVICES } from "@/lib/site";
 
-export default function ServiceNav() {
-  const [activeId, setActiveId] = useState<string>(SERVICES[0].id);
+type NavItem = { slug: string; name: string };
+
+export default function ServiceNav({ items }: { items: NavItem[] }) {
+  const [activeSlug, setActiveSlug] = useState<string>(items[0]?.slug || "");
 
   useEffect(() => {
-    const sections = SERVICES.map((s) => document.getElementById(s.id)).filter(
-      Boolean
-    ) as HTMLElement[];
+    const sections = items
+      .map((s) => document.getElementById(s.slug))
+      .filter(Boolean) as HTMLElement[];
 
     if (sections.length === 0) return;
 
@@ -19,7 +20,7 @@ export default function ServiceNav() {
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible[0]?.target?.id) {
-          setActiveId(visible[0].target.id);
+          setActiveSlug(visible[0].target.id);
         }
       },
       { rootMargin: "-30% 0px -55% 0px", threshold: 0.05 }
@@ -27,7 +28,9 @@ export default function ServiceNav() {
 
     sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [items]);
+
+  if (items.length === 0) return null;
 
   return (
     <div className="sticky top-[57px] z-30 border-b border-border bg-cream/95 backdrop-blur-md sm:top-[61px]">
@@ -36,13 +39,13 @@ export default function ServiceNav() {
           aria-label="Service categories"
           className="flex justify-start gap-2 overflow-x-auto py-3 sm:justify-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {SERVICES.map((service) => {
-            const isActive = activeId === service.id;
+          {items.map((service) => {
+            const isActive = activeSlug === service.slug;
             return (
               <a
-                key={service.id}
-                href={`#${service.id}`}
-                onClick={() => setActiveId(service.id)}
+                key={service.slug}
+                href={`#${service.slug}`}
+                onClick={() => setActiveSlug(service.slug)}
                 className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition sm:text-sm ${
                   isActive
                     ? "bg-brand text-white"

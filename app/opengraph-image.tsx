@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "The Salon Sisters NG — 24-Hour Hair Salon & TSS Café in Lekki";
+export const alt = "The Salon Sisters NG — Hair Salon & TSS Café in Lekki";
 export const size = {
   width: 1200,
   height: 630,
@@ -52,7 +52,7 @@ export default function OpenGraphImage() {
               borderRadius: 999,
             }}
           >
-            Open 24 Hours
+            Hair · Café · Community
           </span>
         </div>
 
@@ -91,7 +91,7 @@ export default function OpenGraphImage() {
             color: "#6e4a53",
           }}
         >
-          <span>No 1, Ayinde Goroso, Lekki</span>
+          <span>No 1 Ayigoro, Lekki</span>
           <span style={{ color: "#6b2737", fontWeight: 700 }}>
             @thesalonsisters.ng
           </span>

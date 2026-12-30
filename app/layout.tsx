@@ -17,21 +17,21 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "The Salon Sisters NG — 24-Hour Hair Salon & TSS Café in Lekki",
+    default: "The Salon Sisters NG — Hair Salon & TSS Café in Lekki",
     template: "%s | The Salon Sisters NG",
   },
   description:
-    "Hair salon open 24 hours and TSS Café sit-out lounge at No 1, Ayinde Goroso, Lekki, Lagos. Healthy hair, installs, wig services, sew-in, braids, and ponytails.",
+    "Hair salon and TSS Café sit-out lounge at No 1 Ayigoro, Lekki, Lagos. Healthy hair, installs, wig services, sew-in, braids, ponytails, and online booking.",
   keywords: [
     "hair salon Lekki",
-    "24 hour hair salon Lagos",
+    "hair salon Lagos",
     "The Salon Sisters NG",
     "TSS Cafe",
     "braids Lekki",
     "wig install Lekki",
     "sew-in Lagos",
     "hair salon and cafe Lagos",
-    "Ayinde Goroso Lekki",
+    "Ayigoro Lekki",
   ],
   authors: [{ name: "The Salon Sisters NG" }],
   creator: "Emmanuel Oladebo",
@@ -43,15 +43,15 @@ export const metadata: Metadata = {
     locale: "en_NG",
     url: BASE_URL,
     siteName: "The Salon Sisters NG",
-    title: "The Salon Sisters NG — 24-Hour Hair Salon & TSS Café in Lekki",
+    title: "The Salon Sisters NG — Hair Salon & TSS Café in Lekki",
     description:
-      "Healthy hair, installs, wig services, sew-in, braids, ponytails, and TSS Café at No 1, Ayinde Goroso, Lekki.",
+      "Healthy hair, installs, wig services, sew-in, braids, ponytails, and TSS Café at No 1 Ayigoro, Lekki.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "The Salon Sisters NG — 24-Hour Hair Salon & TSS Café in Lekki",
+    title: "The Salon Sisters NG — Hair Salon & TSS Café in Lekki",
     description:
-      "Hair salon open 24 hours and TSS Café sit-out lounge at No 1, Ayinde Goroso, Lekki.",
+      "Hair salon and TSS Café sit-out lounge at No 1 Ayigoro, Lekki.",
   },
   robots: {
     index: true,
@@ -67,28 +67,12 @@ const jsonLd = {
   telephone: "+2349164341090",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "No 1, Ayinde Goroso, Lekki",
+    streetAddress: "No 1 Ayigoro, Lekki",
     addressLocality: "Lekki",
     addressRegion: "Lagos",
     addressCountry: "NG",
   },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday",
-      ],
-      opens: "00:00",
-      closes: "23:59",
-    },
-  ],
-  sameAs: [SITE.instagramUrl, SITE.bookingUrl],
+  sameAs: [SITE.instagramUrl],
 };
 
 export default function RootLayout({

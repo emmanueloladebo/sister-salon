@@ -10,9 +10,10 @@ export default function ContactForm() {
   const [topic, setTopic] = useState("Hair appointment");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!name.trim() || !contact.trim() || !message.trim()) {
       setError("Please fill in your name, contact detail, and message.");
@@ -20,10 +21,27 @@ export default function ContactForm() {
     }
 
     setError("");
-    setSubmitted(true);
-    setName("");
-    setContact("");
-    setMessage("");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, contact, topic, message }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setError(data.error || "Could not send message. Please try WhatsApp.");
+        return;
+      }
+      setSubmitted(true);
+      setName("");
+      setContact("");
+      setMessage("");
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (submitted) {
@@ -73,7 +91,7 @@ export default function ContactForm() {
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Tunde"
+          placeholder="Your name"
           className="w-full rounded-xl border border-border bg-cream px-4 py-3 text-sm text-ink placeholder:text-ink-soft/60 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
         />
       </div>
@@ -111,6 +129,7 @@ export default function ContactForm() {
           <option value="Hair appointment">Hair appointment</option>
           <option value="TSS Café inquiry">TSS Café inquiry</option>
           <option value="Wig services">Wig services</option>
+          <option value="Product order">Product order</option>
           <option value="General question">General question</option>
         </select>
       </div>
@@ -136,9 +155,10 @@ export default function ContactForm() {
 
       <button
         type="submit"
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-hover sm:w-auto"
+        disabled={submitting}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
       >
-        Send message
+        {submitting ? "Sending..." : "Send message"}
         <ArrowRight className="h-4 w-4" />
       </button>
     </form>

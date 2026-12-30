@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import GalleryGrid from "@/components/GalleryGrid";
 import { ArrowRight, Calendar, Instagram } from "lucide-react";
-import { SITE } from "@/lib/site";
+import { getSettings } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -10,10 +10,12 @@ export const metadata: Metadata = {
     "Browse braids, installs, wig services, ponytails, and TSS Café photos from The Salon Sisters NG in Lekki.",
 };
 
-export default function GalleryPage() {
+export const dynamic = "force-dynamic";
+
+export default async function GalleryPage() {
+  const settings = await getSettings();
   return (
     <>
-      {/* Editorial Hero */}
       <section className="border-b border-border bg-cream py-16 sm:py-24">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <p className="text-xs font-semibold tracking-[0.16em] text-brand uppercase">
@@ -25,43 +27,39 @@ export default function GalleryPage() {
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
             Real styles and moments from{" "}
             <a
-              href={SITE.instagramUrl}
+              href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-brand underline underline-offset-4"
             >
-              {SITE.handle}
+              {settings.instagramHandle}
             </a>
             . Pick a category below to explore.
           </p>
 
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <a
-              href={SITE.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/book"
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand px-7 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
             >
               <Calendar className="h-4 w-4" />
-              Book on KindlyBook
-            </a>
+              Book appointment
+            </Link>
             <a
-              href={SITE.instagramUrl}
+              href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-border bg-white px-7 py-3 text-sm font-medium text-ink transition hover:border-brand hover:text-brand"
             >
               <Instagram className="h-4 w-4 text-brand" />
-              Follow {SITE.handle}
+              Follow {settings.instagramHandle}
             </a>
           </div>
         </div>
       </section>
 
-      {/* Filter Bar + Grid */}
       <GalleryGrid />
 
-      {/* Calm Closing CTA Band */}
       <section className="border-t border-border bg-cream py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-border bg-cream-alt p-8 sm:p-12 md:flex-row md:items-center">
@@ -70,21 +68,19 @@ export default function GalleryPage() {
                 See a style you love?
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-base">
-                Book your appointment directly on KindlyBook. Open 24 hours at{" "}
-                {SITE.address}.
+                Book your appointment directly online. Find us at{" "}
+                {settings.address}.
               </p>
             </div>
 
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <a
-                href={SITE.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/book"
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
               >
                 <Calendar className="h-4 w-4" />
-                Book on KindlyBook
-              </a>
+                Book appointment
+              </Link>
               <Link
                 href="/services"
                 className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full border border-border bg-white px-6 py-3 text-sm font-medium text-ink transition hover:border-brand hover:text-brand"
