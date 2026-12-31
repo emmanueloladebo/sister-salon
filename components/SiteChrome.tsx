@@ -24,7 +24,7 @@ export default function SiteChrome({
   return (
     <div className="min-h-screen pb-20 md:pb-0">
       {header}
-      <main>{children}</main>
+      <main className="overflow-x-clip pt-[60px] sm:pt-[64px]">{children}</main>
       {footer}
       {mobileBar}
     </div>

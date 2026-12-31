@@ -4,7 +4,7 @@ import { SITE } from "@/lib/site";
 
 export default function MobileBottomBar() {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-cream/95 px-3 py-2.5 backdrop-blur-md md:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-cream/95 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md md:hidden">
       <div className="grid grid-cols-3 gap-2">
         <Link
           href="/book"

@@ -99,7 +99,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen overflow-x-clip bg-cream text-ink selection:bg-brand selection:text-white">
+      <body className="min-h-screen bg-cream text-ink selection:bg-brand selection:text-white">
         <SiteChrome
           header={<Header />}
           footer={<Footer />}
